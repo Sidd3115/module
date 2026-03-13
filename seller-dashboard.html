@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Dashboard - Market Space</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header style="background: white;">
+        <a href="index.html" class="logo">
+            <span>🌾</span> MarketSpace
+        </a>
+        <nav style="display: flex; align-items: center;">
+            <span style="font-weight: 600; margin-right: 1.5rem;">Welcome, <span id="user-name" style="color: var(--primary-dark);">Seller</span></span>
+            <button onclick="logout()" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Logout</button>
+        </nav>
+    </header>
+
+    <main style="background: #f8f9fa;">
+        <div class="container animate">
+            <div class="glass-panel" style="background: white; border: none; padding: 3rem;">
+                <div class="dashboard-header" style="gap:0.75rem; align-items:center;">
+                    <div>
+                        <h1 style="color: var(--dark); font-size: 2.5rem; margin-bottom: 0.5rem;">My Farm Produce</h1>
+                        <p style="color: var(--text-light);">Manage your crops, track market trends, and sell direct.</p>
+                    </div>
+                    <div style="display:flex; gap:0.75rem;">
+                        <button class="btn btn-primary" onclick="openAddModal('product')">+ Add Crop</button>
+                        <button class="btn btn-secondary" onclick="openAddModal('tool')">+ Add Farm Tool</button>
+                    </div>
+                </div>
+
+                <div id="sellerProducts" class="product-grid">
+                    <!-- Products will be dynamically loaded here via JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal for adding new crop -->
+    <div class="modal-overlay" id="addModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>List New Crop</h2>
+                <button class="close-btn" onclick="closeAddModal()">&times;</button>
+            </div>
+            
+            <form id="addCropForm">
+                <input type="hidden" id="itemType" value="product" />
+
+                <div id="cropFields">
+                    <div class="form-group">
+                        <label>Crop Name</label>
+                        <input type="text" id="cropName" placeholder="e.g. Organic Wheat">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="cropCategory">
+                            <option value="Grains">Grains & Cereals</option>
+                            <option value="Vegetables">Vegetables</option>
+                            <option value="Fruits">Fruits</option>
+                            <option value="Spices">Spices</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Location (City/Village)</label>
+                        <input type="text" id="cropLocation" placeholder="e.g. Pune">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="text" id="cropQuantity" placeholder="e.g. 50 kg">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Price (₹)</label>
+                        <input type="number" id="cropPrice" placeholder="Total price">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Emoji Icon (To display)</label>
+                        <select id="cropEmoji">
+                            <option value="🌾">🌾 Wheat/Grain</option>
+                            <option value="🍅">🍅 Tomato/Veg</option>
+                            <option value="🍎">🍎 Apple/Fruit</option>
+                            <option value="🥔">🥔 Potato</option>
+                            <option value="🍋">🍋 Lemon/Citrus</option>
+                            <option value="🌽">🌽 Corn</option>
+                            <option value="🥦">🥦 Broccoli/Green</option>
+                            <option value="🧅">🧅 Onion</option>
+                            <option value="🍚">🍚 Rice</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="toolFields" style="display:none;">
+                    <div class="form-group">
+                        <label>Tool Type</label>
+                        <select id="toolType">
+                            <option value="Equipment">Equipment</option>
+                            <option value="Machinery">Machinery</option>
+                            <option value="Irrigation">Irrigation</option>
+                            <option value="Harvesting">Harvesting</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Location (City/Village)</label>
+                        <input type="text" id="toolLocation" placeholder="e.g. Pune">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Price (₹)</label>
+                        <input type="number" id="toolPrice" placeholder="Total sale price">
+                    </div>
+
+                    <div class="form-group" id="rentSwitch">
+                        <label>Available for Rent?</label>
+                        <label style="display:inline-flex; align-items:center;">
+                            <input type="checkbox" id="forRent" style="margin-right:0.5rem;" /> Yes
+                        </label>
+                    </div>
+
+                    <div class="form-group" style="display:none;" id="rentalPriceField">
+                        <label>Rental Price (₹ / day)</label>
+                        <input type="number" id="toolRentalPrice" min="0" placeholder="e.g. 150" />
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">List Item</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth('seller');
+            renderSellerProducts();
+        });
+
+        async function renderSellerProducts() {
+            const products = await fetchProducts();
+            const currentUser = getCurrentUser();
+            const container = document.getElementById('sellerProducts');
+            
+            // Filter products by current user (farmer)
+            const myProducts = products.filter(p => p.farmer === currentUser.name);
+            
+            if (myProducts.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 4rem; color: #999;">
+                        <div style="font-size: 4rem; margin-bottom: 1rem;">🌱</div>
+                        <h3>You haven't listed any crops yet.</h3>
+                        <p>Click "Add New Crop" to start selling directly to buyers.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Using the util from app.js but modified to pass seller-specific buttons
+            container.innerHTML = myProducts.map(p => {
+                const isTool = p.itemType === 'tool';
+                const rentInfo = isTool && p.forRent ? `<p style="color:#2c3e50;font-size:0.9rem; margin:0.25rem 0;">🧰 Available for rent at ₹${p.rentalPrice || 0} / day</p>` : '';
+
+                return `
+                    <div class="product-card animate">
+                        <div class="product-image">${p.image}</div>
+                        <div class="product-details">
+                            <div class="product-meta">
+                                <span class="badge">${p.itemType === 'tool' ? 'Tool' : p.category}</span>
+                                <span>📍 ${p.location}</span>
+                            </div>
+                            <h3 class="product-title">${p.name}</h3>
+                            <div class="product-price">₹${p.price} <span style="font-size:0.9rem;color:#7f8c8d;font-weight:normal;">/ ${p.quantity}</span></div>
+                            ${rentInfo}
+                            <button class="btn btn-secondary" style="width:100%; border-color: var(--danger); color: var(--danger)" onclick="removeProduct(${p.id})">Remove Listing</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Modal Handlers
+        function openAddModal(type = 'product') {
+            const modalTitle = document.querySelector('.modal-header h2');
+            const itemTypeField = document.getElementById('itemType');
+            const cropFields = document.getElementById('cropFields');
+            const toolFields = document.getElementById('toolFields');
+            const rentSwitch = document.getElementById('rentSwitch');
+            const rentalPriceField = document.getElementById('rentalPriceField');
+
+            itemTypeField.value = type;
+            modalTitle.textContent = type === 'tool' ? 'List New Farm Tool' : 'List New Crop';
+
+            if (type === 'tool') {
+                cropFields.style.display = 'none';
+                toolFields.style.display = 'block';
+                rentSwitch.style.display = 'block';
+                rentalPriceField.style.display = 'block';
+                document.getElementById('forRent').checked = true;
+            } else {
+                cropFields.style.display = 'block';
+                toolFields.style.display = 'none';
+                rentSwitch.style.display = 'none';
+                rentalPriceField.style.display = 'none';
+                document.getElementById('forRent').checked = false;
+            }
+
+            document.getElementById('addCropForm').reset();
+            document.getElementById('itemType').value = type;
+            document.getElementById('addModal').classList.add('active');
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').classList.remove('active');
+            document.getElementById('addCropForm').reset();
+        }
+
+        // Handle Add Crop submission
+        const itemTypeField = document.getElementById('itemType');
+        const rentalPriceField = document.getElementById('rentalPriceField');
+
+        itemTypeField.addEventListener('change', () => {
+            const isTool = itemTypeField.value === 'tool';
+            rentalPriceField.style.display = isTool ? 'block' : 'none';
+            const rentSwitch = document.getElementById('rentSwitch');
+            rentSwitch.style.display = isTool ? 'block' : 'none';
+        });
+
+        document.getElementById('forRent').addEventListener('change', () => {
+            rentalPriceField.style.display = document.getElementById('forRent').checked ? 'block' : 'none';
+        });
+
+        document.getElementById('addCropForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const currentUser = getCurrentUser();
+            const itemType = document.getElementById('itemType').value;
+            const forRent = document.getElementById('forRent').checked;
+            const rentalPrice = parseFloat(document.getElementById('toolRentalPrice').value || 0);
+
+            let name, location, quantity, price, category, image;
+            if (itemType === 'tool') {
+                name = document.getElementById('toolType').value;
+                location = document.getElementById('toolLocation').value;
+                category = document.getElementById('toolType').value;
+                quantity = '1 unit';
+                price = parseFloat(document.getElementById('toolPrice').value || 0);
+                image = '🛠️';
+            } else {
+                name = document.getElementById('cropName').value;
+                location = document.getElementById('cropLocation').value;
+                quantity = document.getElementById('cropQuantity').value;
+                price = parseFloat(document.getElementById('cropPrice').value);
+                category = document.getElementById('cropCategory').value;
+                image = document.getElementById('cropEmoji').value;
+            }
+
+            const newProduct = {
+                name,
+                category,
+                price,
+                quantity,
+                location,
+                image,
+                farmer: currentUser.name,
+                itemType,
+                forRent: itemType === 'tool' ? forRent : false,
+                rentalPrice: itemType === 'tool' && forRent ? rentalPrice : 0
+            };
+
+            await createProduct(newProduct);
+            
+            closeAddModal();
+            renderSellerProducts();
+        });
+
+        async function removeProduct(id) {
+            if(confirm('Are you sure you want to remove this listing?')) {
+                await deleteProduct(id);
+                renderSellerProducts();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer Login - Market Space</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body style="background: var(--light) url('https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=1974&auto=format&fit=crop') no-repeat center center fixed; background-size: cover; justify-content: center; align-items: center;">
+    <div class="overlay" style="background: rgba(44, 62, 80, 0.6);"></div>
+
+    <div class="glass-panel animate" style="max-width: 400px; position: relative; z-index: 10;">
+        <h2 style="color: var(--primary-dark); margin-bottom: 2rem; text-align: center; font-size: 2rem;">🛒 Buyer Login</h2>
+        
+        <form id="buyerLoginForm">
+            <div class="form-group">
+                <label for="name">Your Name</label>
+                <input type="text" id="name" required placeholder="e.g. Anand Joshi">
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" required placeholder="e.g. 9123456780">
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Login to Shop</button>
+            
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <a href="index.html" style="color: var(--text-dark); text-decoration: none;">&larr; Back to Home</a>
+            </div>
+        </form>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.getElementById('buyerLoginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            login('buyer', name);
+        });
+    </script>
+</body>
+</html>

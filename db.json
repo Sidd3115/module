@@ -1,0 +1,187 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "name": "Organic Wheat",
+      "category": "Grains",
+      "price": 2500,
+      "quantity": "100 kg",
+      "farmer": "Raj Patil",
+      "location": "Pune",
+      "image": "🌾"
+    },
+    {
+      "id": 2,
+      "name": "Fresh Apples",
+      "category": "Fruits",
+      "price": 120,
+      "quantity": "50 kg",
+      "farmer": "Amit Singh",
+      "location": "Shimla",
+      "image": "🍎"
+    },
+    {
+      "id": 3,
+      "name": "Tomatoes",
+      "category": "Vegetables",
+      "price": 40,
+      "quantity": "200 kg",
+      "farmer": "Suresh Rao",
+      "location": "Nashik",
+      "image": "🍅"
+    },
+    {
+      "id": 4,
+      "name": "Basmati Rice",
+      "category": "Grains",
+      "price": 5500,
+      "quantity": "100 quintal",
+      "farmer": "Ramesh Kumar",
+      "location": "Karnal",
+      "image": "🍚"
+    },
+    {
+      "name": "organic wheat",
+      "category": "Grains",
+      "price": 500,
+      "quantity": "60 kg",
+      "location": "kolhapur",
+      "image": "🌾",
+      "farmer": "snehal khot",
+      "id": 1773393245812
+    },
+    {
+      "name": "organic wheat",
+      "category": "Grains",
+      "price": 500,
+      "quantity": "60 kg",
+      "location": "kolhapur",
+      "image": "🌾",
+      "farmer": "snehal khot",
+      "id": 1773393430978
+    },
+    {
+      "name": "rice",
+      "category": "Grains",
+      "price": 500,
+      "quantity": "50kg",
+      "location": "kolhapur",
+      "image": "🌾",
+      "farmer": "Siddhi patil",
+      "id": 1773404022414
+    },
+    {
+      "id": 1773500000001,
+      "name": "Rotary Tiller",
+      "category": "Equipment",
+      "price": 12000,
+      "quantity": "1 unit",
+      "farmer": "Ramesh Kumar",
+      "location": "Karnal",
+      "image": "🛠️",
+      "itemType": "tool",
+      "forRent": true,
+      "rentalPrice": 800
+    },
+    {
+      "id": 1773500000002,
+      "name": "Threshing Machine",
+      "category": "Equipment",
+      "price": 25000,
+      "quantity": "1 unit",
+      "farmer": "Raj Patil",
+      "location": "Pune",
+      "image": "🔧",
+      "itemType": "tool",
+      "forRent": true,
+      "rentalPrice": 1250
+    },
+    {
+      "name": "rice",
+      "category": "Grains",
+      "price": 500,
+      "quantity": "70kg",
+      "location": "kolhapur",
+      "image": "🌾",
+      "farmer": "gauri",
+      "itemType": "product",
+      "forRent": false,
+      "rentalPrice": 0,
+      "id": 1773411908049
+    },
+    {
+      "name": "Machinery",
+      "category": "Machinery",
+      "price": 0,
+      "quantity": "1 unit",
+      "location": "pandharpur",
+      "image": "🛠️",
+      "farmer": "gauri",
+      "itemType": "tool",
+      "forRent": true,
+      "rentalPrice": 150,
+      "id": 1773412001699
+    },
+    {
+      "name": "Machinery",
+      "category": "Machinery",
+      "price": 500,
+      "quantity": "1 unit",
+      "location": "kolhapur",
+      "image": "🛠️",
+      "farmer": "Siddhi patil",
+      "itemType": "tool",
+      "forRent": true,
+      "rentalPrice": 150,
+      "id": 1773416427597
+    },
+    {
+      "name": "Machinery",
+      "category": "Machinery",
+      "price": 400,
+      "quantity": "1 unit",
+      "location": "kolhapur",
+      "image": "🛠️",
+      "farmer": "gauri",
+      "itemType": "tool",
+      "forRent": true,
+      "rentalPrice": 200,
+      "id": 1773424259478
+    }
+  ],
+  "orders": [
+    {
+      "buyerName": "snehal khot",
+      "productName": "Organic Wheat",
+      "quantity": "100 kg",
+      "farmerName": "Raj Patil",
+      "totalAmount": 2500,
+      "address": "Ragarampuri kolhapur\n",
+      "paymentMethod": "Cash on Delivery",
+      "orderId": 387203,
+      "date": "2026-03-13T07:37:14.842Z"
+    },
+    {
+      "buyerName": "snehal khot",
+      "productName": "Organic Wheat",
+      "quantity": "100 kg",
+      "farmerName": "Raj Patil",
+      "totalAmount": 2500,
+      "address": "Dasara chowk ,kolhapur",
+      "paymentMethod": "UPI",
+      "orderId": 420558,
+      "date": "2026-03-13T09:16:02.579Z"
+    },
+    {
+      "buyerName": "snehal khot",
+      "productName": "Fresh Apples",
+      "quantity": "50 kg",
+      "farmerName": "Amit Singh",
+      "totalAmount": 120,
+      "address": "Dasara chowk,kolhapur",
+      "paymentMethod": "UPI",
+      "orderId": 367287,
+      "date": "2026-03-13T09:17:59.170Z"
+    }
+  ]
+}

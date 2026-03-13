@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketplace - Buy Fresh Produce</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .filter-bar {
+            background: white;
+            padding: 1rem 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-bar select,
+        .filter-bar input {
+            border: 1px solid #ddd;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <header style="background: white;">
+        <a href="index.html" class="logo">
+            <span>🌾</span> MarketSpace
+        </a>
+        <nav style="display: flex; align-items: center;">
+            <span id="ordersLink"
+                style="margin-right: 1.5rem; cursor: pointer; color: var(--primary-dark); font-weight: bold;"
+                onclick="viewMyOrders()">📦 My Orders</span>
+            <span style="font-weight: 600; margin-right: 1.5rem;">Welcome, <span id="user-name"
+                    style="color: var(--primary-dark);">Buyer</span></span>
+            <button onclick="logout()" class="btn btn-secondary"
+                style="padding: 0.5rem 1rem; font-size: 0.9rem;">Logout</button>
+        </nav>
+    </header>
+
+    <main style="background: #f8f9fa;">
+        <div class="container animate" id="mainView">
+            <h1 style="color: var(--dark); font-size: 2.5rem; margin-bottom: 1.5rem;">Fresh from Farms</h1>
+
+            <div class="filter-bar">
+                <span style="font-weight: bold;">Filter by Category:</span>
+                <select id="categoryFilter" onchange="renderBuyerProducts()">
+                    <option value="All">All Categories</option>
+                    <option value="Grains">Grains & Cereals</option>
+                    <option value="Vegetables">Vegetables</option>
+                    <option value="Fruits">Fruits</option>
+                    <option value="Spices">Spices</option>
+                </select>
+                <span style="font-weight: bold;">Filter by Type:</span>
+                <select id="typeFilter" onchange="renderBuyerProducts()">
+                    <option value="All">All</option>
+                    <option value="product">Farm Product</option>
+                    <option value="tool">Farm Tool</option>
+                </select>
+            </div>
+
+            <div id="buyerProducts" class="product-grid">
+                <!-- Products dynamically loaded -->
+            </div>
+
+            <div id="toolMapContainer" style="display:none; margin-top:2rem;">
+                <h3>Tool Locations on Map</h3>
+                <div id="tool-map" style="width:100%; height:400px; border:1px solid #ccc;"></div>
+            </div>
+        </div>
+
+        <div class="container animate" id="ordersView" style="display:none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h1 style="color: var(--dark); font-size: 2.5rem;">My Orders</h1>
+                <button class="btn btn-secondary" onclick="viewMarket()">Return to Market</button>
+            </div>
+
+            <div id="ordersList">
+                <!-- Orders will be loaded here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal for Ordering -->
+    <div class="modal-overlay" id="orderModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Direct Purchase from Farmer</h2>
+                <button class="close-btn" onclick="closeOrderModal()">&times;</button>
+            </div>
+
+            <div id="orderDetails"
+                style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem;">
+                <!-- Product summary inserted dynamically -->
+            </div>
+
+            <div id="rentOptions" style="display:none; margin-bottom:1rem;">
+                <div class="form-group">
+                    <label>Rental days</label>
+                    <input type="number" id="rentalDays" value="1" min="1" required />
+                </div>
+            </div>
+
+            <form id="checkoutForm">
+                <div class="form-group">
+                    <label>Delivery Address</label>
+                    <textarea id="deliveryAddress" rows="3" required placeholder="Enter complete address..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Payment Method (Mock)</label>
+                    <select id="paymentMethod">
+                        <option value="Cash on Delivery">Cash on Delivery</option>
+                        <option value="UPI">UPI Payment</option>
+                        <option value="Bank Transfer">Direct Bank Transfer to Farmer</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1.2rem;">Confirm Order &
+                    Generate Bill</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        let selectedProduct = null;
+        let selectedMode = 'buy';
+        let refreshInterval = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth('buyer');
+            renderBuyerProducts();
+
+            // Auto-refresh the products every 5 seconds so seller updates appear instantly
+            refreshInterval = setInterval(renderBuyerProducts, 5000);
+        });
+
+        async function renderBuyerProducts() {
+            let products = await fetchProducts();
+            const container = document.getElementById('buyerProducts');
+            const category = document.getElementById('categoryFilter').value;
+            const type = document.getElementById('typeFilter').value;
+
+            products = products.filter(p => {
+                const itemType = p.itemType || 'product';
+                const categoryMatch = (category === 'All') || (p.category === category);
+                const typeMatch = (type === 'All') || (itemType === type);
+                return categoryMatch && typeMatch;
+            });
+
+            if (products.length === 0) {
+                container.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; padding: 2rem; color: #7f8c8d;">No items available right now.</p>`;
+                return;
+            }
+
+            container.innerHTML = products.map(p => {
+                const itemType = p.itemType || 'product';
+                const rentLabel = itemType === 'tool' && p.forRent ? `<p style="margin:0.2rem 0; color:#2a74c5;">🧰 Rent: ₹${p.rentalPrice || 0} / day</p>` : '';
+                const buyButton = `<button class="btn btn-primary" style="width:100%; margin-top:0.7rem;" onclick="openOrderModal(${p.id}, 'buy')">Buy</button>`;
+                const rentButton = itemType === 'tool' && p.forRent ? `<button class="btn btn-secondary" style="width:100%; margin-top:0.5rem;" onclick="openOrderModal(${p.id}, 'rent')">Rent</button>` : '';
+                const tag = itemType === 'tool' ? 'Tool' : p.category;
+
+                return `
+                    <div class="product-card animate">
+                        <div class="product-image">${p.image}</div>
+                        <div class="product-details">
+                            <div class="product-meta">
+                                <span class="badge">${tag}</span>
+                                <span>📍 ${p.location}</span>
+                            </div>
+                            <h3 class="product-title">${p.name}</h3>
+                            <div class="product-price">₹${p.price} <span style="font-size:0.9rem;color:#7f8c8d;font-weight:normal;">/ ${p.quantity}</span></div>
+                            ${rentLabel}
+                            <p style="color:#7f8c8d;font-size:0.9rem;margin-bottom:1rem;">🧑‍🌾 Farmer: ${p.farmer}</p>
+                            ${buyButton}
+                            ${rentButton}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Show/hide map based on type filter
+            const mapContainer = document.getElementById('toolMapContainer');
+            if (type === 'tool' && toolMap) {
+                mapContainer.style.display = 'block';
+                plotToolMarkers(products);
+            } else {
+                mapContainer.style.display = 'none';
+            }
+        }
+
+        // Market Navigation
+        function viewMyOrders() {
+            document.getElementById('mainView').style.display = 'none';
+            document.getElementById('ordersView').style.display = 'block';
+            renderOrders();
+        }
+
+        function viewMarket() {
+            document.getElementById('mainView').style.display = 'block';
+            document.getElementById('ordersView').style.display = 'none';
+        }
+
+        async function renderOrders() {
+            const currentUser = getCurrentUser();
+            const myOrders = await fetchOrders({ buyerName: currentUser.name });
+            const container = document.getElementById('ordersList');
+
+            if (myOrders.length === 0) {
+                container.innerHTML = `<div class="glass-panel" style="text-align:center; padding: 4rem;"><h3>No orders yet!</h3></div>`;
+                return;
+            }
+
+            container.innerHTML = myOrders.map(o => `
+                <div class="glass-panel animate" style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h3 style="margin-bottom: 0.5rem;">Order #${o.orderId}</h3>
+                        <p><strong>Item:</strong> ${o.productName} (${o.quantity})</p>
+                        <p><strong>Farmer:</strong> ${o.farmerName}</p>
+                        <p><strong>Amount:</strong> ₹${o.totalAmount} (${o.paymentMethod})</p>
+                        <p><strong>Date:</strong> ${new Date(o.date).toLocaleString()}</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" onclick='downloadBill(${JSON.stringify(o).replace(/'/g, "&apos;")})'>📥 Download Bill</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Modal Handlers
+        async function openOrderModal(productId, mode) {
+            const products = await fetchProducts();
+            selectedProduct = products.find(p => p.id === productId);
+            selectedMode = mode || 'buy';
+
+            if (!selectedProduct) return;
+
+            const isTool = (selectedProduct.itemType || 'product') === 'tool';
+            const rentOptions = document.getElementById('rentOptions');
+            rentOptions.style.display = (isTool && mode === 'rent') ? 'block' : 'none';
+
+            const rentalDays = document.getElementById('rentalDays');
+            if (rentalDays) rentalDays.value = 1;
+
+            const basePrice = mode === 'rent' ? selectedProduct.rentalPrice || 0 : selectedProduct.price;
+            const quantityText = mode === 'rent' ? 'n/a (rental)' : selectedProduct.quantity;
+
+            document.getElementById('orderDetails').innerHTML = `
+                <h3 style="color: var(--primary-dark); margin-bottom: 1rem;">${selectedProduct.image} ${selectedProduct.name} ${mode === 'rent' ? '(Rent)' : '(Buy)'}</h3>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #ddd; padding-bottom: 0.5rem; margin-bottom: 0.5rem;">
+                    <span>Seller:</span> <strong>${selectedProduct.farmer}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #ddd; padding-bottom: 0.5rem; margin-bottom: 0.5rem;">
+                    <span>Quantity:</span> <strong>${quantityText}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 1.2rem; margin-top: 1rem;">
+                    <span>Price:</span> <strong style="color: var(--primary-dark);">₹${basePrice}${mode === 'rent' ? ' / day' : ''}</strong>
+                </div>
+            `;
+
+            document.getElementById('orderModal').classList.add('active');
+        }
+
+        function closeOrderModal() {
+            document.getElementById('orderModal').classList.remove('active');
+            selectedProduct = null;
+            document.getElementById('checkoutForm').reset();
+        }
+
+        document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const currentUser = getCurrentUser();
+            const mode = selectedMode;
+            let quantity = selectedProduct.quantity;
+            let totalAmount = selectedProduct.price;
+            let productTitle = selectedProduct.name;
+
+            if (mode === 'rent') {
+                const rentDays = parseInt(document.getElementById('rentalDays').value, 10) || 1;
+                quantity = `${rentDays} day(s)`;
+                totalAmount = (selectedProduct.rentalPrice || 0) * rentDays;
+                productTitle = `${selectedProduct.name} (Rental)`;
+            }
+
+            const orderData = {
+                buyerName: currentUser.name,
+                productName: productTitle,
+                quantity,
+                farmerName: selectedProduct.farmer,
+                totalAmount,
+                address: document.getElementById('deliveryAddress').value,
+                paymentMethod: document.getElementById('paymentMethod').value
+            };
+
+            const order = await createOrder(orderData);
+
+            alert('Order Placed Successfully! Generating your bill...');
+            downloadBill(order);
+
+            closeOrderModal();
+            viewMyOrders();
+        });
+
+        function downloadBill(orderObj) {
+            const billContent = `
+========================================
+           MARKET SPACE INVOICE
+========================================
+Direct Farmer-to-Buyer Produce Receipt
+
+Order ID:        #${orderObj.orderId}
+Date:            ${new Date(orderObj.date).toLocaleString()}
+----------------------------------------
+BUYER DETAILS
+Name:            ${orderObj.buyerName}
+Address:         ${orderObj.address.replace(/\n/g, ' ')}
+----------------------------------------
+SELLER (FARMER) DETAILS
+Name:            ${orderObj.farmerName}
+----------------------------------------
+ORDER DETAILS
+Product:         ${orderObj.productName}
+Quantity:        ${orderObj.quantity}
+----------------------------------------
+TOTAL AMOUNT:    Rupees ${orderObj.totalAmount}
+Payment Method:  ${orderObj.paymentMethod}
+========================================
+Thank you for supporting direct farming!
+========================================
+            `.trim();
+
+            const blob = new Blob([billContent], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `MarketSpace_Bill_${orderObj.orderId}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        }
+    </script>
+
+    <script>
+        // Load Google Maps API for tool map
+        fetch('/api/config')
+            .then(r => r.json())
+            .then(config => {
+                if (config.googleMapsApiKey) {
+                    const script = document.createElement('script');
+                    script.src = `https://maps.googleapis.com/maps/api/js?key=${config.googleMapsApiKey}&callback=initToolMap`;
+                    script.async = true;
+                    script.defer = true;
+                    document.head.appendChild(script);
+                } else {
+                    console.error('Google Maps API key not configured.');
+                }
+            })
+            .catch(err => console.error('Failed to load map config:', err));
+
+        let toolMap;
+        window.initToolMap = function() {
+            toolMap = new google.maps.Map(document.getElementById('tool-map'), {
+                zoom: 5,
+                center: { lat: 20.5937, lng: 78.9629 }, // India center
+            });
+        };
+
+        async function plotToolMarkers(tools) {
+            if (!toolMap) return;
+
+            const geocoder = new google.maps.Geocoder();
+            const bounds = new google.maps.LatLngBounds();
+
+            // Clear existing markers
+            if (window.toolMarkers) {
+                window.toolMarkers.forEach(marker => marker.setMap(null));
+            }
+            window.toolMarkers = [];
+
+            for (const tool of tools) {
+                if (tool.location) {
+                    try {
+                        const { results } = await geocoder.geocode({ address: tool.location });
+                        if (results && results[0]) {
+                            const location = results[0].geometry.location;
+
+                            const marker = new google.maps.Marker({
+                                map: toolMap,
+                                position: location,
+                                title: `${tool.name} - ${tool.location}`
+                            });
+
+                            const infoWindow = new google.maps.InfoWindow({
+                                content: `
+                                    <strong>${tool.name}</strong><br />
+                                    📍 ${tool.location}<br />
+                                    🧑‍🌾 ${tool.farmer}<br />
+                                    ₹${tool.price} / ${tool.quantity}<br />
+                                    ${tool.forRent ? `🧰 Rent: ₹${tool.rentalPrice || 0} / day` : ''}
+                                `
+                            });
+
+                            marker.addListener('click', () => {
+                                infoWindow.open(toolMap, marker);
+                            });
+
+                            window.toolMarkers.push(marker);
+                            bounds.extend(location);
+                        }
+                    } catch (error) {
+                        console.warn('Geocode failed for tool location:', tool.location, error);
+                    }
+                }
+            }
+
+            if (window.toolMarkers.length > 0) {
+                toolMap.fitBounds(bounds);
+            }
+        }
+    </script>
+</body>
+
+</html>
